@@ -1,6 +1,6 @@
 # Cabin Sensors repo outline
-* [hardware](/hardware/)
-* helper and utility functions [utils](/utils/)
+* [Hardware](/hardware/)
+* Helper and utility functions [utils](/utils/)
 * Overview and example wiring set up [schematics](/schematics/sensor_wiring.md)
 * Example systemd configuration  [service](/service/)
 * Tests for debugging / troubleshooting [tests](/tests/)
@@ -8,7 +8,7 @@
     * style sheets [templates](/templates/) [style_sheets](/static/)
 * Main application [cabin1_sensors_app.py](/cabin1_sensor_app.py)
     * See below for set-up details
-* dearpygui dashboard drafts [dpg drafts](/drafts/)
+
 
 
 
@@ -17,7 +17,7 @@
 
 1. Clone the repository 
 ```
-git clone https://github.com/sab-00/cabin1.git
+git clone https://github.com/sab-00/cabin1-raspi.git
 ```
 
 2. Create virtual environment 
@@ -28,7 +28,7 @@ source cabin-env/bin/activate
 
 ```
 
-3. Install requried libraries for MacOS or Linux (Additional libraries may be required)
+3. Install required libraries for MacOS or Linux (Additional libraries may be required)
 
 ```
 pip3 install -r scripts/requirements.txt
