@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="300" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Previous 3 Hours</title>
+</head>
+
+<body>
+    % set hourly_data_columns = ["timestamp", "Stove", "Basement", "Cabin", "Pressure", "Humidity", "vocs"] %}
+  <h2>Previous Readings</h2>
+  <div class="table-scroll">
+    <table class="historical-table">
+      <thead>
+        <tr>
+          {% for col in hourly_data_columns %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% if hourly_data %}
+          {% for row in hourly_data[:100] %}
+            <tr>
+              {% for col in hourly_data_columns %}
+                {% set val = row.get(col) if row is mapping else none %}
+                <td>{{ "%.1f"|format(val) if (col != "timestamp" and val is number) else (val if val is not none else "—") }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7">No previous readings available.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  </body>
+</html>

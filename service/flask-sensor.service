@@ -1,0 +1,19 @@
+[Unit]
+Description= Flask sensor service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/cabin1/Desktop/cabin1
+Environment=VENV=/home/cabin1/Desktop/cabin1/cabin-env/bin
+Environment=FLASK_APP=cabin1_sensor_app
+Environment=FLASK_ENV=development
+ExecStart=/home/cabin1/Desktop/cabin1/cabin-env/bin/flask run
+Restart=on-failure
+RestartSec=10
+
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=append:/home/cabin1/Desktop/cabin1/logs/flask_normal.log
+StandardError=append:/home/cabin1/Desktop/cabin1/logs/flask.log
+[Install]
+WantedBy=default.target

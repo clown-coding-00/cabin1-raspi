@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="300" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabin1 Sensor Dashboard — Historical Data</title>
+</head>
+
+  {% if error_str %}
+    <div class="error-box" role="alert">
+      <strong>Error:</strong> {{ error_str }}
+    </div>
+  {% endif %}
+
+
+{% set lvl = [[(status_level|int), 1]|max, 10]|min if status_level is number else 0 %}
+<body class="level-{{ lvl }}">
+  <div class="dashboard-container">
+    <div class="top-bar">
+      <h2>Previous Data Readings</h2>
+      <form action="/dashboard_data" method="get">
+        <button type="submit" id="back_to_dash" name="back_to_dash" class="retro-btn">
+          Go to current dashboard_data
+        </button>
+      </form>
+    </div>
+
+    {% set hourly_data_columns = ["timestamp", "Stove", "Basement", "Cabin", "Pressure", "Humidity", "vocs"] %}
+    <div class="table-scroll table-scroll-tall">
+      <table class="historical-table fit-table">
+        <thead>
+          <tr>
+            {% for col in hourly_data_columns %}
+              <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% if hourly_data %}
+            {% for row in hourly_data[:180] %}
+              <tr>
+                {% for col in hourly_data_columns %}
+                  {% set val = row.get("timestamp", row.get("current_time")) if (col == "timestamp" and row is mapping) else (row.get(col) if row is mapping else none) %}
+                  <td>{{ "%.1f"|format(val) if (col != "timestamp" and val is number and (val|string|lower not in ("inf", "-inf", "nan"))) else (val if (val is not none and val|string|lower not in ("inf", "-inf", "nan")) else "—") }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7">No previous readings available.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
