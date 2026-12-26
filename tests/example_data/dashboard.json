@@ -1,0 +1,29 @@
+{
+     "data" :{
+    "timestamp": "2026-12-17 13:45:00",
+    "Stove": 21.4,
+    "Cabin": 22.1,
+    "Basement": 20.9,
+    "pressure": 1012.8,
+    "humidity": 44.5,
+    "vocs": 115.0
+    },
+      "data2":{
+    "timestamp": "2026-12-17 13:45:00",
+    "Stove": 21.4,
+    "Cabin": 22.1,
+    "Basement": 20.9,
+    "pressure": 1012.8,
+    "humidity": 44.5,
+    "vocs": 115.0
+    },
+    "data3":{
+    "timestamp": "2026-12-17 13:45:00",
+    "Stove": 21.4,
+    "Cabin": 22.1,
+    "Basement": 20.9,
+    "pressure": 1012.8,
+    "humidity": 44.5,
+    "vocs": 115.0
+    }
+  }

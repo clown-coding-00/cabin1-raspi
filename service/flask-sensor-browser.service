@@ -1,0 +1,14 @@
+[Unit]
+Description=Open Flask Dashboard in Firefox
+After=flask-hello.service graphical-session.target
+Requires=flask-hello.service
+[Service]
+Type=oneshot
+;ExecStartPre=/bin/sh -c for i in $(seq 1 15); do curl -sf http://localhost:5000/dashboard_data
+;ExecStart=/usr/bin/firefox http://localhost:5000/dashboard_data
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 15); do curl -sf http://localhost:5000/dashboard_data && exit 0; sleep 1; done; exit 1'
+ExecStart=/usr/bin/firefox http://localhost:5000/dashboard_data
+Restart=on-failure
+RestartSec=60
+[Install]
+WantedBy=default.target

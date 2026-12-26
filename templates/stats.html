@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="300" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stats Dashboard</title>    
+</head>
+
+<body>
+      <p class="timestamp">
+    Last updated:
+    <strong>
+      {% if last_updated != "" %}
+        {{ last_updated}}
+      {% else %}
+        No reading yet
+      {% endif %}
+    </strong>
+  </p>
+  {% set sensor_labels = {
+    "temp1": "Sensor 1 (temp1)",
+    "temp2": "Sensor 2 (temp2)",
+    "temp3": "Sensor 3 (temp3)"
+  } %}
+{% set current_rows = [
+    ("temp1", "Stove", "Stove "),
+    ("temp2", "Basement", "Basement"),
+    ("temp3", "Cabin", "Cabin")
+  ] %}
+<h2>Stats</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Sensor</th>
+        <th>Latest Reading</th>
+        <th>Historic Min</th>
+        <th>Historic Max</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for stat_key, reading_key, label in current_rows %}
+        {% set latest_val = latest_sensor_readings.get(reading_key) if latest_sensor_readings else none %}
+        {% set sensor_stats = stats.get(stat_key, {}) if stats else {} %}
+        {% set min_val = sensor_stats.get("current") %}
+        {% set min_val = sensor_stats.get("min") %}
+        {% set max_val = sensor_stats.get("max") %}
+        
+        <tr>
+          <td>{{ label }}</td>
+          <td>
+            {% if latest_val is not none %}
+              {{ latest_val }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            {% if min_val is not none and min_val != inf and min_val != -inf %}
+              {{ min_val }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            {% if max_val is not none and max_val != inf and max_val != -inf %}
+              {{ max_val }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    </table>
+    </body>
+    
+</html>

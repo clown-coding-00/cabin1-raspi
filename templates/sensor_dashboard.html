@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="60" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabin1 Sensor Dashboard</title>
+</head>
+
+{% set lvl = [[(status_level|int), 1]|max, 6]|min if status_level is number else 0 %}
+<body class="level-{{ lvl }}">
+  {% if buzzer_sounded %}
+    <div class="buzzer-banner" role="alert" aria-live="assertive">
+      Buzzer sounded at
+      {% if latest_sensor_readings and latest_sensor_readings.get("timestamp") %}
+        {{ latest_sensor_readings.get("timestamp") }}
+      {% elif last_updated %}
+        {{ last_updated }}
+      {% endif %}
+    </div>
+  {% endif %}
+
+
+
+
+  {% set current_stat_rows = [
+    ("Stove", "Stove", "Stove"),
+    ("Basement", "Basement", "Basement"),
+    ("Cabin", "Cabin", "Cabin")
+  ] %}
+  
+  <div class="top-bar">
+  <h2>Current Readings
+      <div class="timestamp"> 
+    Last Updated:
+          {% if last_updated != "" %}
+        {{ last_updated}}
+      {% else %}
+        No reading yet
+      {% endif %}
+     
+  </div>
+     </h2>      
+
+
+      
+
+   <form action="/dashboard_data" method="get">
+  <button type="submit" id="refresh_dashboard_data" name="refresh_dashboard_data" class="retro-btn">
+    refresh dashboard data
+  </button>
+</form>
+</div>
+
+
+
+
+ <div class="top-bar">
+  <table>
+    <thead>
+      <tr>
+        <th>Sensor</th>
+        <th>Latest Reading</th>
+        <th>Historic Min</th>
+        <th>Historic Max</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set all_stats = reading_stats if stats is mapping else {} %}
+      {% for stat_key, reading_key, label in current_stat_rows %}
+        {% set current_reading_stat = all_stats.get(stat_key) or all_stats.get(reading_key) or {} %}
+        {% set latest_val = current_reading_stat.get("current") %}
+        {% if (latest_val is none or (latest_val|string|lower in ("inf", "-inf", "nan"))) and latest_sensor_readings is mapping %}
+          {% set latest_val = latest_sensor_readings.get(reading_key) %}
+        {% endif %}
+        {% set min_val = current_reading_stat.get("min") %}
+        {% set max_val = current_reading_stat.get("max") %}
+        <tr>
+          <td>{{ label }}</td>
+          <td>
+            {% if latest_val is number and (latest_val|string|lower not in ("inf", "-inf", "nan")) %}
+              {{ "%.1f"|format(latest_val) }}
+            {% elif latest_val is not none and (latest_val|string|lower not in ("inf", "-inf", "nan")) %}
+              {{ latest_val }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            {% if min_val is number and (min_val|string|lower not in ("inf", "-inf", "nan")) %}
+              {{ "%.1f"|format(min_val) }}
+            {% elif min_val is not none and (min_val|string|lower not in ("inf", "-inf", "nan")) %}
+              {{ min_val }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            {% if max_val is number and (max_val|string|lower not in ("inf", "-inf", "nan")) %}
+              {{ "%.1f"|format(max_val) }}
+            {% elif max_val is not none and (max_val|string|lower not in ("inf", "-inf", "nan")) %}
+              {{ max_val }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <div class="top-bar">
+  <h2>Hourly Stats</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Hourly Stove Avg</th>
+          <th>Hourly Pressure <bold>Δ</bold></th>
+          <th>Hourly Stove <bold>Δ</bold></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set h_stats = hourly_stats if hourly_stats is mapping else {} %}
+        {% set start_ts = h_stats.get("start_time") %}
+        {% set end_ts = h_stats.get("end_time") %}
+        {% set avg_stove = h_stats.get("avg_stove_reading", h_stats.get("avg_stove")) %}
+        {% set pressure_diff = h_stats.get("pressure_difference", h_stats.get("pressure_diff")) %}
+        {% set stove_diff = h_stats.get("stove_temp_difference", h_stats.get("stove_diff")) %}
+        <tr>
+          <td>{{ start_ts if start_ts is not none else "—" }}</td>
+          <td>{{ end_ts if end_ts is not none else "—" }}</td>
+          <td>{{ "%.1f"|format(avg_stove) if (avg_stove is number and (avg_stove|string|lower not in ("inf", "-inf", "nan"))) else (avg_stove if (avg_stove is not none and avg_stove|string|lower not in ("inf", "-inf", "nan")) else "—") }}</td>
+          <td>{{ "%.1f"|format(pressure_diff) if (pressure_diff is number and (pressure_diff|string|lower not in ("inf", "-inf", "nan"))) else (pressure_diff if (pressure_diff is not none and pressure_diff|string|lower not in ("inf", "-inf", "nan")) else "—") }}</td>
+          <td>{{ "%.1f"|format(stove_diff) if (stove_diff is number and (stove_diff|string|lower not in ("inf", "-inf", "nan"))) else (stove_diff if (stove_diff is not none and stove_diff|string|lower not in ("inf", "-inf", "nan")) else "—") }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+  <!-- {% set history_columns = ["timestamp", "Stove", "Basement", "Cabin", "Pressure", "Humidity", "vocs"] %}
+  <h2>Previous Five Readings</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          {% for col in history_columns %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% if previous_five_readings %}
+          {% for row in previous_five_readings[:5] %}
+            <tr>
+              {% for col in history_columns %}
+                {% set val = row.get(col) if row is mapping else none %}
+                <td>{{ "%.1f"|format(val) if (col != "timestamp" and val is number and (val|string|lower not in ("inf", "-inf", "nan"))) else (val if (val is not none and val|string|lower not in ("inf", "-inf", "nan")) else "—") }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7">No previous readings available.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div> -->
+
+
+  {% if error_str %}
+    <div class="error-box" role="alert">
+      <strong>Error:</strong> {{ error_str }}
+    </div>
+  {% endif %}
+
+  {% set hourly_data_columns = ["timestamp", "Stove", "Basement", "Cabin", "Pressure", "Humidity", "vocs"] %}
+  <h2>Previous Readings</h2>
+  <div class="table-scroll">
+    <table class="historical-table">
+      <thead>
+        <tr>
+          {% for col in hourly_data_columns %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% if hourly_data %}
+          {% for row in hourly_data[:100] %}
+            <tr>
+              {% for col in hourly_data_columns %}
+                {% set val = row.get(col) if row is mapping else none %}
+                <td>{{ "%.1f"|format(val) if (col != "timestamp" and val is number) else (val if val is not none else "—") }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7">No previous readings available.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+    <div class="top-bar">
+      <h2>Previous Sensor Readings</h2>
+      <form action="/three_hour_data" method="get">
+        <button type="submit" id="back_to_three_hour_data" name="back_to_three_hour_data" class="retro-btn">
+          see previous 3 hours of data
+        </button>
+      </form>
+    </div>
+</body>
+</html>
+
